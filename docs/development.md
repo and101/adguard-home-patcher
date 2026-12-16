@@ -7,10 +7,10 @@ This repository holds the patch and the build/release tooling. End users should 
 You need Node.js 22, Python 3.9+, Git, curl and tar. Browser checks use Playwright's Chromium.
 
 ```sh
-BROWSER_TEST=1 scripts/build-release.sh v1.0.0 dist
+BROWSER_TEST=1 scripts/build-release.sh v1.0.2 dist
 ```
 
-The patch targets the v1 web interface in `client_v2/` (a SolidJS app) and is written against the tag in `patch/PATCH_BASE`; newer tags get a three-way merge. Upstream sources still contain the legacy `client/` tree, which v1 releases don't ship, so the build refuses a tag whose shipped interface (`client/` up to v0.107, `client_v2/` from v1.0.0) isn't the one the patch targets. The build script runs, in order:
+The patch targets the v1 web interface in `client_v2/` (a SolidJS app) and is written against the tag in `patch/PATCH_BASE`; newer tags get a three-way merge. The current base is v1.0.1; CI validates both v1.0.1 and v1.0.2. Upstream sources still contain the legacy `client/` tree, which v1 releases don't ship, so the build refuses a tag whose shipped interface (`client/` up to v0.107, `client_v2/` from v1.0.0) isn't the one the patch targets. The build script runs, in order:
 
 1. The Python test suites (validation, installer/updater, bootstrap).
 2. Patch application, plus a whitespace check on the applied source.

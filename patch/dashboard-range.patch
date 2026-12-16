@@ -981,10 +981,10 @@ index 0000000000000000000000000000000000000000..9f4521f75fdd7268db4aed9008f3ab4b
 +    });
 +});
 diff --git a/client_v2/src/__tests__/queryLogStore.test.ts b/client_v2/src/__tests__/queryLogStore.test.ts
-index b3bf43b3600bee5ec4ac9fd4353bda97875af317..8159d77d9e2cecb72583b15a058fcab9a932ff23 100644
+index d0dcc9a61e2f0c958d9a04576cecfa06aa8739f5..c46f6aaae196fe468aad92e08dd9a1d91d207c6a 100644
 --- a/client_v2/src/__tests__/queryLogStore.test.ts
 +++ b/client_v2/src/__tests__/queryLogStore.test.ts
-@@ -53,6 +53,8 @@ describe('queryLogs store', () => {
+@@ -78,6 +78,8 @@ describe('queryLogs store', () => {
                      'FilteredSafeSearch',
                  ]),
              }),
@@ -993,7 +993,7 @@ index b3bf43b3600bee5ec4ac9fd4353bda97875af317..8159d77d9e2cecb72583b15a058fcab9
          );
          // Must NOT send the deprecated response_status
          const lastCall = (queryLog as any).mock.calls.at(-1)[0];
-@@ -82,6 +84,8 @@ describe('queryLogs store', () => {
+@@ -107,6 +109,8 @@ describe('queryLogs store', () => {
                      'FilteredBlockedService',
                  ]),
              }),
@@ -1002,7 +1002,7 @@ index b3bf43b3600bee5ec4ac9fd4353bda97875af317..8159d77d9e2cecb72583b15a058fcab9
          );
          expect(lastCall).not.toHaveProperty('response_status');
      });
-@@ -143,7 +147,10 @@ describe('queryLogs store', () => {
+@@ -168,7 +172,10 @@ describe('queryLogs store', () => {
  
          await getAdditionalLogs();
  
@@ -1443,7 +1443,7 @@ index 0000000000000000000000000000000000000000..6e52d40446c5523b05b0777794310fc8
 +    });
 +});
 diff --git a/client_v2/src/components/Dashboard/Dashboard.tsx b/client_v2/src/components/Dashboard/Dashboard.tsx
-index 22f6336294255ffcea3293419c96d3cd1a37e627..b0d7e65ab9230c0695bb82b6a5004a949e5ea489 100644
+index 938fdf92eb828b0320bfe551b14d6ecc742a7722..f7579db81d96593db2288d65e94fcdb49e07d81f 100644
 --- a/client_v2/src/components/Dashboard/Dashboard.tsx
 +++ b/client_v2/src/components/Dashboard/Dashboard.tsx
 @@ -14,7 +14,16 @@ import { statsState, getStats, getStatsConfig, enableStatistics } from 'panel/st
@@ -1883,10 +1883,10 @@ index 0000000000000000000000000000000000000000..4956b7140a94cfd1aa413965d70631f3
 +}
 diff --git a/client_v2/src/components/Dashboard/blocks/QueriesChart/QueriesChart.tsx b/client_v2/src/components/Dashboard/blocks/QueriesChart/QueriesChart.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..fed3833ae0e9fdbafd7daca2f2b73add7a041f0c
+index 0000000000000000000000000000000000000000..a2ecf15b1926f1abc72306b5518ad181d2272d8e
 --- /dev/null
 +++ b/client_v2/src/components/Dashboard/blocks/QueriesChart/QueriesChart.tsx
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,195 @@
 +import { createMemo, onCleanup, onMount, untrack } from 'solid-js';
 +import cn from 'clsx';
 +import {
@@ -1910,7 +1910,6 @@ index 0000000000000000000000000000000000000000..fed3833ae0e9fdbafd7daca2f2b73add
 +    createExternalTooltipHandler,
 +    useChart,
 +} from 'panel/helpers/useChart';
-+import { CARDS_COLORS } from '../StatCard/StatCard';
 +
 +import s from './QueriesChart.module.pcss';
 +
@@ -1925,7 +1924,7 @@ index 0000000000000000000000000000000000000000..fed3833ae0e9fdbafd7daca2f2b73add
 +);
 +
 +const QUERIES_COLOR = '#4B8FD9';
-+const BLOCKED_COLOR = CARDS_COLORS.ADS;
++const BLOCKED_COLOR = '#E07575';
 +
 +type Props = {
 +    dnsQueries: number[];
@@ -2044,7 +2043,7 @@ index 0000000000000000000000000000000000000000..fed3833ae0e9fdbafd7daca2f2b73add
 +    }));
 +
 +    const { setCanvasRef, hideTooltip } = untrack(() =>
-+        useChart(chartData, chartOptions, [createCursorLinePlugin(QUERIES_COLOR)]),
++        useChart(chartData, chartOptions, [createCursorLinePlugin(() => QUERIES_COLOR)]),
 +    );
 +
 +    // Chart.js keeps tooltips open after a tap; close them on taps elsewhere.
@@ -2091,10 +2090,10 @@ index 0000000000000000000000000000000000000000..8a3316922f5254515205deaea9876c50
 @@ -0,0 +1 @@
 +export { QueriesChart } from './QueriesChart';
 diff --git a/client_v2/src/components/Dashboard/blocks/StatCard/StatCard.tsx b/client_v2/src/components/Dashboard/blocks/StatCard/StatCard.tsx
-index 81117d33048992840be5f6b46595643767f699df..5dc77495fcfa9a13acaaf178602790871998a9f0 100644
+index 48a017cd90e6b122ecd3f2c6d8876532547984d6..c374d7782c981b1a94eb703ee423640f967cf0e5 100644
 --- a/client_v2/src/components/Dashboard/blocks/StatCard/StatCard.tsx
 +++ b/client_v2/src/components/Dashboard/blocks/StatCard/StatCard.tsx
-@@ -62,12 +62,21 @@ export type StatCardProps = {
+@@ -58,12 +58,21 @@ export type StatCardProps = {
  };
  
  export const StatCard = (props: StatCardProps) => {
@@ -2116,9 +2115,9 @@ index 81117d33048992840be5f6b46595643767f699df..5dc77495fcfa9a13acaaf17860279087
 +        const labels = isSingleBucket()
 +            ? data.map(() => formatHistoryLabel(0, 1, props.timeUnits))
 +            : data.map((_, i) => formatHistoryLabel(i, data.length, props.timeUnits));
+         const fillColor = props.fillColor ?? props.color;
          return {
              labels,
-             datasets: [
 diff --git a/client_v2/src/components/QueryLog/QueryLog.tsx b/client_v2/src/components/QueryLog/QueryLog.tsx
 index d5d52e9419c23c3b4b2902945963c3fc47791a64..f4f3e3b823712b5eea307e452b4266ac7b376ac0 100644
 --- a/client_v2/src/components/QueryLog/QueryLog.tsx
@@ -3384,7 +3383,7 @@ index 0000000000000000000000000000000000000000..dc4f7b25900a3d0dcc0772b5a5e4045e
 +    too_long: 'Longer than the statistics retention period',
 +};
 diff --git a/client_v2/src/stores/queryLogs.ts b/client_v2/src/stores/queryLogs.ts
-index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a45a8025f 100644
+index 1dc7505a78ba4876aa169ca31faadef7c840e54b..bdb417ff39b6fb14eb3b28359bc8cebedd1a9c5b 100644
 --- a/client_v2/src/stores/queryLogs.ts
 +++ b/client_v2/src/stores/queryLogs.ts
 @@ -14,6 +14,17 @@ import {
@@ -3427,7 +3426,7 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
  };
  
  const initialState: QueryLogsState = {
-@@ -55,6 +72,8 @@ const initialState: QueryLogsState = {
+@@ -55,24 +72,12 @@ const initialState: QueryLogsState = {
      customInterval: null,
      ignored: [],
      ignored_enabled: false,
@@ -3436,7 +3435,25 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
  };
  
  const [state, setState] = createStore<QueryLogsState>(initialState);
-@@ -95,17 +114,52 @@ const getReasons = (filter?: QueryLogFilter): string[] => {
+ 
+-// A response may land after the search it belongs to was replaced. Each log
+-// request takes a token and only the latest token may write state or continue
+-// paging; discarding is enough because `customFetch` turns AbortError into a
+-// generic error and would surface a false toast.
+-let latestLogsRequest = 0;
+-let latestAdditionalRequest = 0;
+-
+-const beginLogsRequest = () => {
+-    latestLogsRequest += 1;
+-    return latestLogsRequest;
+-};
+-
+-const isLatestLogsRequest = (id: number) => id === latestLogsRequest;
+-
+ // ---------- Short-poll helpers (v2 parity) ----------
+ 
+ /** Maps frontend status filter → exact backend reason strings */
+@@ -109,17 +114,52 @@ const getReasons = (filter?: QueryLogFilter): string[] => {
      return STATUS_TO_REASONS[status] ?? [];
  };
  
@@ -3492,21 +3509,25 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
      return { logs: normalizeLogs(raw.data || []), oldest: raw.oldest || '' };
  };
  
-@@ -124,6 +178,7 @@ const shortPollQueryLogs = async (
+@@ -137,36 +177,58 @@ const filterLogsByStatus = (
+ const shortPollQueryLogs = async (
      data: { logs: NormalizedQueryLogItem[]; oldest: string },
      filter: QueryLogFilter,
+-    requestId: number,
      total?: { logs: NormalizedQueryLogItem[]; oldest: string },
 +    signal?: AbortSignal,
  ): Promise<{ logs: NormalizedQueryLogItem[]; oldest: string }> => {
      const totalData = total
          ? { logs: [...total.logs, ...data.logs], oldest: data.oldest }
-@@ -132,20 +187,50 @@ const shortPollQueryLogs = async (
+         : { logs: data.logs, oldest: data.oldest };
+-    if (!isLatestLogsRequest(requestId)) return totalData;
+     const visible = filterLogsByStatus(
          totalData.logs,
          filter?.status || DEFAULT_LOGS_FILTER.status,
      ).length;
 -    if (visible >= QUERY_LOGS_PAGE_LIMIT || totalData.oldest === '') return totalData;
 -    const more = await fetchLogsWithParams(totalData.oldest, filter);
--    return shortPollQueryLogs(more, filter, totalData);
+-    return shortPollQueryLogs(more, filter, requestId, totalData);
 +    if (visible >= QUERY_LOGS_PAGE_LIMIT || totalData.oldest === '' || signal?.aborted)
 +        return totalData;
 +    const more = await fetchLogsWithParams(totalData.oldest, filter, signal);
@@ -3535,6 +3556,7 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
  // ---------- Public actions ----------
  
  export const getLogs = async (currentQuery?: string) => {
+-    const requestId = beginLogsRequest();
 +    if (untrack(() => state.liveEnabled)) {
 +        return;
 +    }
@@ -3543,92 +3565,119 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
      try {
          const { isFiltered, filter, oldest } = untrack(() => state);
 -        const data = await fetchLogsWithParams(oldest, filter);
+-        if (!isLatestLogsRequest(requestId)) {
 +        const data = await fetchLogsWithParams(oldest, filter, signal);
 +        if (!isCurrent()) {
-+            return;
-+        }
+             return;
+         }
          if (isFiltered) {
--            const accumulated = await shortPollQueryLogs(data, filter);
+-            const accumulated = await shortPollQueryLogs(data, filter, requestId);
+-            if (!isLatestLogsRequest(requestId)) {
 +            const accumulated = await shortPollQueryLogs(data, filter, undefined, signal);
 +            if (!isCurrent()) {
-+                return;
-+            }
+                 return;
+             }
              setState({
-                 logs: accumulated.logs,
-                 oldest: accumulated.oldest,
-@@ -162,16 +247,27 @@ export const getLogs = async (currentQuery?: string) => {
+@@ -185,41 +247,40 @@ export const getLogs = async (currentQuery?: string) => {
          }
          void currentQuery; // retained for v2 compatibility
      } catch (error) {
--        addErrorToast({ error });
--        setState('processingGetLogs', false);
+-        if (!isLatestLogsRequest(requestId)) {
+-            return;
 +        if (isCurrent()) {
 +            addErrorToast({ error });
 +            setState('processingGetLogs', false);
-+        }
+         }
+-        addErrorToast({ error });
+-        setState('processingGetLogs', false);
      }
  };
  
  export const getAdditionalLogs = async () => {
+-    if (untrack(() => state.processingAdditionalLogs || state.processingGetLogs)) {
 +    // The live view is a bounded window of the newest rows; pause to browse history.
 +    // A running filter load must finish rather than be replaced by an older page.
-+    if (untrack(() => state.liveEnabled || state.processingGetLogs)) {
-+        return;
-+    }
++    if (
++        untrack(
++            () => state.liveEnabled || state.processingGetLogs || state.processingAdditionalLogs,
++        )
++    ) {
+         return;
+     }
+-
+-    latestAdditionalRequest += 1;
+-    const token = latestAdditionalRequest;
 +    const { signal, isCurrent } = startLogsRequest();
      setState('processingAdditionalLogs', true);
      try {
-         const { filter, oldest } = untrack(() => state);
+-        const { filter, oldest, logs } = untrack(() => state);
+-        const logsRequestId = latestLogsRequest;
 -        const data = await fetchLogsWithParams(oldest, filter);
+-        if (token !== latestAdditionalRequest || logsRequestId !== latestLogsRequest) {
++        const { filter, oldest } = untrack(() => state);
 +        const data = await fetchLogsWithParams(oldest, filter, signal);
 +        if (!isCurrent()) {
-+            return;
-+        }
+             return;
+         }
          setState({
-             logs: [...state.logs, ...data.logs],
+-            logs: [...logs, ...data.logs],
++            logs: [...state.logs, ...data.logs],
              oldest: data.oldest,
-@@ -179,8 +275,10 @@ export const getAdditionalLogs = async () => {
-             processingAdditionalLogs: false,
+             isEntireLog: data.oldest === '',
++            processingAdditionalLogs: false,
          });
      } catch (error) {
+-        if (token !== latestAdditionalRequest) {
+-            return;
+-        }
 -        addErrorToast({ error });
--        setState('processingAdditionalLogs', false);
+-    } finally {
+-        if (token === latestAdditionalRequest) {
 +        if (isCurrent()) {
 +            addErrorToast({ error });
-+            setState('processingAdditionalLogs', false);
-+        }
+             setState('processingAdditionalLogs', false);
+         }
      }
- };
- 
-@@ -188,7 +286,9 @@ export const clearLogs = async () => {
+@@ -229,11 +290,9 @@ export const clearLogs = async () => {
      setState('processingClear', true);
      try {
          await querylogClear();
+-        // The log is empty now: a search or a page that is still in flight
+-        // must neither repopulate it nor leave its loading flag stuck.
+-        latestLogsRequest += 1;
+-        latestAdditionalRequest += 1;
 +        cancelLogsRequest();
          setState({
 +            ...EMPTY_LIVE_LOG_VIEW,
              logs: [],
              oldest: '',
              isEntireLog: false,
-@@ -237,16 +337,28 @@ export const setLogsConfig = async (values: GetQueryLogConfigResponse): Promise<
+@@ -284,44 +343,110 @@ export const setLogsConfig = async (values: GetQueryLogConfigResponse): Promise<
  };
  
  export const setFilteredLogs = async (filter?: QueryLogFilter): Promise<boolean> => {
+-    const requestId = beginLogsRequest();
+-    const nextFilter = filter ?? DEFAULT_LOGS_FILTER;
 +    const { signal, isCurrent } = startLogsRequest();
      setState({
-         filter: filter ?? DEFAULT_LOGS_FILTER,
+-        filter: nextFilter,
++        filter: filter ?? DEFAULT_LOGS_FILTER,
          isFiltered: true,
          processingGetLogs: true,
 +        processingAdditionalLogs: false,
      });
      try {
 -        const data = await fetchLogsWithParams('', filter);
--        const accumulated = await shortPollQueryLogs(data, filter);
+-        if (!isLatestLogsRequest(requestId)) {
+-            return false;
+-        }
+-        const accumulated = await shortPollQueryLogs(data, filter, requestId);
+-        if (!isLatestLogsRequest(requestId)) {
 +        const data = await fetchLogsWithParams('', filter, signal);
 +        const accumulated = await shortPollQueryLogs(data, filter, undefined, signal);
 +        if (!isCurrent()) {
-+            return false;
-+        }
+             return false;
+         }
 +        // A refresh keeps the Clear view boundary; a filter change has already reset it.
 +        const view = untrack(() => state.liveEnabled)
 +            ? createLiveLogView(
@@ -3641,17 +3690,20 @@ index b5a63f04b8532abee04f463f7bea89a2bd803aa0..22d102a29b032a9b1e2c0ddced3f5b1a
 +            ...view,
              oldest: accumulated.oldest,
              isEntireLog: accumulated.oldest === '',
-             filter: filter ?? DEFAULT_LOGS_FILTER,
-@@ -254,16 +366,81 @@ export const setFilteredLogs = async (filter?: QueryLogFilter): Promise<boolean>
+-            filter: nextFilter,
++            filter: filter ?? DEFAULT_LOGS_FILTER,
+             processingGetLogs: false,
          });
          return true;
      } catch (error) {
--        addErrorToast({ error });
--        setState('processingGetLogs', false);
+-        if (!isLatestLogsRequest(requestId)) {
+-            return false;
 +        if (isCurrent()) {
 +            addErrorToast({ error });
 +            setState('processingGetLogs', false);
-+        }
+         }
+-        addErrorToast({ error });
+-        setState('processingGetLogs', false);
          return false;
      }
  };
